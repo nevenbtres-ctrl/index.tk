@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>مستودع الطوبة - إدارة الخزانات</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Tahoma', 'Roboto', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a3f2c 0%, #0e2a1c 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(255, 248, 225, 0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 48px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.3), inset 0 1px 2px rgba(255,255,255,0.4);
+            padding: 25px 20px 30px 20px;
+            transition: all 0.2s;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #c49a6c;
+            padding-bottom: 12px;
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            color: #2c3a1f;
+            text-shadow: 2px 2px 0 #e9d6b0;
+            font-weight: 800;
+        }
+        .datetime {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            background: #2b4b2f;
+            color: #f9eec1;
+            padding: 8px 18px;
+            border-radius: 60px;
+            margin-top: 12px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: inset 0 1px 3px #00000033, 0 3px 6px rgba(0,0,0,0.2);
+        }
+        .datetime span {
+            background: #1f321b;
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        .grid-8 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 14px;
+            margin: 20px 0 15px;
+        }
+        .tank-card {
+            background: #feffea;
+            border-radius: 28px;
+            padding: 12px 6px;
+            text-align: center;
+            box-shadow: 0 8px 12px rgba(0,0,0,0.15);
+            border: 1px solid #deb887;
+        }
+        .tank-card label {
+            font-weight: bold;
+            display: block;
+            font-size: 1.1rem;
+            background: #b97f44;
+            color: white;
+            width: fit-content;
+            margin: 0 auto 8px auto;
+            padding: 2px 14px;
+            border-radius: 40px;
+        }
+        .tank-card input {
+            width: 100%;
+            padding: 12px 6px;
+            font-size: 1.2rem;
+            text-align: center;
+            font-weight: bold;
+            background: #fff6e0;
+            border: 2px solid #ac8e5c;
+            border-radius: 24px;
+            color: black;
+            outline: none;
+            transition: 0.1s;
+        }
+        .tank-card input:focus {
+            border-color: #f39c12;
+            background: white;
+        }
+
+        .stok-area {
+            background: #e9d8b0;
+            margin: 10px 0 20px;
+            padding: 12px;
+            border-radius: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 20px;
+            flex-wrap: wrap;
+            box-shadow: inset 0 0 0 2px #fff7cf, 0 5px 12px black;
+        }
+        .stok-area label {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #2c2b26;
+        }
+        .stok-area input {
+            font-size: 2rem;
+            width: 200px;
+            text-align: center;
+            font-weight: bold;
+            background: #171d0e;
+            color: #f7d44a;
+            border: none;
+            border-radius: 48px;
+            padding: 8px 15px;
+            font-family: monospace;
+            letter-spacing: 2px;
+        }
+
+        .main-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: space-between;
+            margin: 25px 0;
+        }
+        .stat-block {
+            flex: 1;
+            min-width: 230px;
+            background: #fff3e0;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 5px 0 #b78f54;
+        }
+        .stat-block h3 {
+            text-align: center;
+            background: #5b3e22;
+            display: inline-block;
+            width: 100%;
+            padding: 6px;
+            border-radius: 60px;
+            color: #ffefb9;
+            margin-bottom: 15px;
+        }
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            background: #fff2da;
+            margin: 12px 0;
+            padding: 8px 12px;
+            border-radius: 34px;
+            font-weight: bold;
+            font-size: 1rem;
+            border: 1px solid #cdaf86;
+        }
+        .stat-item span:first-child {
+            color: #3a2c1c;
+        }
+        .stat-item span:last-child {
+            background: #2c2b26;
+            padding: 4px 14px;
+            border-radius: 50px;
+            color: #ffefb0;
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+
+        .flow-section {
+            background: #d9c48b;
+            padding: 20px;
+            border-radius: 50px;
+            margin: 20px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: space-around;
+            align-items: flex-end;
+        }
+        .flow-item {
+            flex: 1;
+            min-width: 100px;
+            text-align: center;
+        }
+        .flow-item label {
+            font-weight: bold;
+            background: #4f3e28;
+            padding: 4px 15px;
+            border-radius: 26px;
+            color: #fae67a;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        .flow-item input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.2rem;
+            text-align: center;
+            border-radius: 40px;
+            border: none;
+            background: #fffbf0;
+            font-weight: bold;
+            color: black;
+            border: 1px solid #aa7c44;
+        }
+        .receive-box {
+            background: #3d522b;
+            border-radius: 40px;
+            padding: 10px 20px;
+            text-align: center;
+            color: #ffe9b6;
+        }
+        .receive-box label {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+        .receive-box input {
+            font-size: 2rem;
+            width: 200px;
+            text-align: center;
+            background: #fffaec;
+            border-radius: 60px;
+            border: none;
+            font-weight: bold;
+            color: black;
+            margin-top: 8px;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            margin: 35px 0 15px;
+        }
+        .btn {
+            border: none;
+            background: #2f4d2d;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 12px 25px;
+            border-radius: 44px;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 4px 6px black;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-danger {
+            background: #9e3c2b;
+        }
+        .btn-warning {
+            background: #cd8733;
+        }
+        .btn-dark {
+            background: #2b2b2b;
+        }
+        .btn-audio {
+            background: #2b6b8f;
+        }
+        .btn-audio.playing {
+            background: #b5651e;
+            box-shadow: 0 0 8px #ffaa33;
+        }
+        .btn:hover {
+            transform: scale(0.97);
+            filter: brightness(1.05);
+        }
+        .alert-msg {
+            background: #1a1f12d0;
+            backdrop-filter: blur(8px);
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 50px;
+            text-align: center;
+            font-weight: bold;
+            color: #f9e0a0;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+        input:disabled, input[readonly] {
+            background-color: #e0dbc8;
+            color: #1f2a0e;
+            cursor: not-allowed;
+        }
+        @media (max-width: 720px) {
+            .dashboard { padding: 15px; }
+            .btn { padding: 8px 16px; font-size: 0.8rem; }
+            .stat-item span:last-child { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard" id="appContainer">
+    <div class="header">
+        <h1>مستودع الطوبة للنفط</h1>
+        <div class="datetime" id="liveDateTime">
+            <span id="year">2025</span>
+            <span id="weekday">الثلاثاء</span>
+            <span id="date">01/01/2025</span>
+            <span id="time">00:00:00</span>
+        </div>
+    </div>
+
+    <div class="grid-8" id="tanksGrid"></div>
+
+    <!-- Stok area with barrel icon -->
+    <div class="stok-area">
+        <label>🛢️ إجمالي المخزون (الستوك)</label>
+        <input type="text" id="stokField" readonly value="">
+    </div>
+
+    <div class="main-stats">
+        <div class="stat-block">
+            <h3>🟦 المتر المكعب (م³)</h3>
+            <div class="stat-item"><span>الخزين :</span><span id="totalM3"></span></div>
+            <div class="stat-item"><span>المتوفر :</span><span id="availM3"></span></div>
+            <div class="stat-item"><span>الفراغ :</span><span id="freeM3"></span></div>
+        </div>
+        <div class="stat-block">
+            <h3>🛢️ البرميل (bbl)</h3>
+            <div class="stat-item"><span>الخزين :</span><span id="totalB"></span></div>
+            <div class="stat-item"><span>المتوفر :</span><span id="availB"></span></div>
+            <div class="stat-item"><span>الفراغ :</span><span id="freeB"></span></div>
+        </div>
+    </div>
+
+    <!-- Flow section: Flow, Rec, More, Less, Diff, receive + new fields FLOW/2 , REC/2 -->
+    <div class="flow-section">
+        <div class="flow-item"><label>التدفق</label><input type="text" id="flowVal" value=""></div>
+        <div class="flow-item"><label>الاستلام</label><input type="text" id="recVal" value=""></div>
+        <div class="flow-item"><label>زيادة</label><input type="text" id="moreVal" value=""></div>
+        <div class="flow-item"><label>نقص</label><input type="text" id="lessVal" value=""></div>
+        <div class="flow-item"><label>الفرق</label><input type="text" id="diffVal" readonly value=""></div>
+        <div class="receive-box"><label>📌 الاستلام الأخير</label><input type="text" id="receiveField" readonly value=""></div>
+        <div class="flow-item"><label>الضخ</label><input type="text" id="halfFlowField" readonly></div>
+        <div class="flow-item"><label>الاستلام/2</label><input type="text" id="halfRecField" readonly></div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="btn" id="resetBtn">🧹 إعادة تعيين</button>
+        <button class="btn btn-warning" id="imageBtn">📸 حفظ كصورة</button>
+        <button class="btn btn-danger" id="closeBtn">🚪 إغلاق</button>
+        <button class="btn btn-dark" id="disableResetBtn">🔒 تعطيل / إعادة تشغيل</button>
+        <button class="btn btn-audio" id="audioReadBtn">🔊 ابدأ القراءة</button>
+    </div>
+    <div class="alert-msg" id="notificationArea">✓ النظام جاهز | برمجة: أسامة عبد العباس</div>
+</div>
+
+<script>
+    // ------------------- Tank definitions -------------------
+    const tankNames = ['Tk.3', 'Tk.4', 'Tk.5', 'Tk.7', 'Tk.8', 'Tk.9', 'Tk.10', 'Tk.11'];
+    const tankArabicNames = ['الخزان الثالث', 'الخزان الرابع', 'الخزان الخامس', 'الخزان السابع', 'الخزان الثامن', 'الخزان التاسع', 'الخزان العاشر', 'الخزان الحادي عشر'];
+    const tankIds = ['tk3','tk4','tk5','tk7','tk8','tk9','tk10','tk11'];
+    let tanksInputs = {};
+
+    const tanksGrid = document.getElementById('tanksGrid');
+    tankNames.forEach((name, idx) => {
+        const card = document.createElement('div');
+        card.className = 'tank-card';
+        const label = document.createElement('label');
+        label.textContent = name; // يبقى النص الإنجليزي للواجهة
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = '';
+        input.id = tankIds[idx];
+        input.classList.add('tank-input');
+        card.appendChild(label);
+        card.appendChild(input);
+        tanksGrid.appendChild(card);
+        tanksInputs[tankIds[idx]] = input;
+    });
+
+    // DOM references
+    const stokField = document.getElementById('stokField');
+    const totalM3Span = document.getElementById('totalM3');
+    const availM3Span = document.getElementById('availM3');
+    const freeM3Span = document.getElementById('freeM3');
+    const totalBSpan = document.getElementById('totalB');
+    const availBSpan = document.getElementById('availB');
+    const freeBSpan = document.getElementById('freeB');
+    const flowInput = document.getElementById('flowVal');
+    const recInput = document.getElementById('recVal');
+    const moreInput = document.getElementById('moreVal');
+    const lessInput = document.getElementById('lessVal');
+    const diffInput = document.getElementById('diffVal');
+    const receiveField = document.getElementById('receiveField');
+    const notificationDiv = document.getElementById('notificationArea');
+    const halfFlowField = document.getElementById('halfFlowField');
+    const halfRecField = document.getElementById('halfRecField');
+
+    let isProgramDisabled = false;
+
+    // ------------------- Audio reading variables (Arabic, resume support) -------------------
+    let readingActive = false;
+    let currentQueue = [];      // قائمة النصوص العربية الجاهزة للنطق
+    let currentIndex = 0;       // الفهرس الحالي في القائمة
+    let currentTimeout = null;
+    const audioBtn = document.getElementById('audioReadBtn');
+
+    // ------------------- Helper: Convert number to Arabic words (up to millions) -------------------
+    function numberToArabicWords(num) {
+        if (num === 0) return "صفر";
+        const ones = ["", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة"];
+        const tens = ["", "عشرة", "عشرون", "ثلاثون", "أربعون", "خمسون", "ستون", "سبعون", "ثمانون", "تسعون"];
+        const hundreds = ["", "مائة", "مائتان", "ثلاثمائة", "أربعمائة", "خمسمائة", "ستمائة", "سبعمائة", "ثمانمائة", "تسعمائة"];
+        
+        function convertThreeDigits(n) {
+            let res = "";
+            let h = Math.floor(n / 100);
+            if (h > 0) {
+                res += hundreds[h];
+                n %= 100;
+                if (n > 0) res += " و";
+            }
+            if (n >= 10 && n <= 19) {
+                const teens = ["عشرة", "أحد عشر", "اثنا عشر", "ثلاثة عشر", "أربعة عشر", "خمسة عشر", "ستة عشر", "سبعة عشر", "ثمانية عشر", "تسعة عشر"];
+                res += teens[n - 10];
+                return res;
+            }
+            let t = Math.floor(n / 10);
+            if (t > 0) {
+                res += tens[t];
+                n %= 10;
+                if (n > 0) res += " و";
+            }
+            if (n > 0) {
+                res += ones[n];
+            }
+            return res;
+        }
+        
+        function convertFull(num) {
+            if (num === 0) return "صفر";
+            let parts = [];
+            let millions = Math.floor(num / 1000000);
+            let remainder = num % 1000000;
+            let thousands = Math.floor(remainder / 1000);
+            let units = remainder % 1000;
+            
+            if (millions > 0) {
+                parts.push(convertThreeDigits(millions) + " مليون" + (millions > 1 ? "ات" : ""));
+            }
+            if (thousands > 0) {
+                parts.push(convertThreeDigits(thousands) + " ألف" + (thousands > 1 ? "ات" : ""));
+            }
+            if (units > 0) {
+                parts.push(convertThreeDigits(units));
+            }
+            return parts.join(" و");
+        }
+        return convertFull(num);
+    }
+
+    // ------------------- Formatting helpers (same as before) -------------------
+    function formatNumberForDisplay(value) {
+        let num = parseFloat(value);
+        if (isNaN(num)) return '';
+        num = Math.abs(Math.round(num));
+        if (num === 0) return '';
+        return num.toLocaleString('en-US');
+    }
+    function formatSignedNumber(value) {
+        let num = parseFloat(value);
+        if (isNaN(num)) return '';
+        let rounded = Math.round(num);
+        if (rounded === 0) return '';
+        let absFormatted = Math.abs(rounded).toLocaleString('en-US');
+        return rounded < 0 ? `-${absFormatted}` : absFormatted;
+    }
+    function parseFormattedNumber(str) {
+        if (!str || str.trim() === '') return 0;
+        let clean = str.replace(/,/g, '');
+        let num = parseFloat(clean);
+        return isNaN(num) ? 0 : num;
+    }
+    function parseSignedNumber(str) {
+        if (!str || str.trim() === '') return 0;
+        let clean = str.replace(/,/g, '');
+        let num = parseFloat(clean);
+        return isNaN(num) ? 0 : Math.round(num);
+    }
+    function getNumericValue(inputEl) {
+        let raw = inputEl.value;
+        if (raw === '') return 0;
+        let num = parseFormattedNumber(raw);
+        return Math.abs(Math.round(num));
+    }
+    function setFormattedValue(inputEl, numValue) {
+        let absRounded = Math.abs(Math.round(numValue));
+        if (absRounded === 0) inputEl.value = '';
+        else inputEl.value = formatNumberForDisplay(absRounded);
+    }
+
+    // ------------------- Business logic (Diff, Stok, Receive, Half) -------------------
+    function updateDiff() {
+        let more = getNumericValue(moreInput);
+        let less = getNumericValue(lessInput);
+        let diffValue = 0;
+        if (more !== 0) diffValue = more * 66;
+        else if (less !== 0) diffValue = less * 66;
+        setFormattedValue(diffInput, diffValue);
+        return diffValue;
+    }
+
+    function updateStokAndDerived() {
+        if (isProgramDisabled) return;
+        let sum = 0;
+        for (let id of tankIds) sum += getNumericValue(tanksInputs[id]);
+        if (sum === 0) stokField.value = '';
+        else stokField.value = formatNumberForDisplay(sum);
+        
+        let totalM3 = sum * 66;
+        let availM3 = totalM3 - 100000;
+        let freeM3 = 403600 - totalM3;
+        let totalB = totalM3 * 6.2898;
+        let availB = availM3 * 6.2898;
+        let freeB = freeM3 * 6.2898;
+        
+        if (sum === 0) {
+            totalM3Span.innerText = ''; availM3Span.innerText = ''; freeM3Span.innerText = '';
+            totalBSpan.innerText = ''; availBSpan.innerText = ''; freeBSpan.innerText = '';
+        } else {
+            totalM3Span.innerText = formatNumberForDisplay(totalM3);
+            availM3Span.innerText = formatNumberForDisplay(availM3);
+            freeM3Span.innerText = formatNumberForDisplay(freeM3);
+            totalBSpan.innerText = formatNumberForDisplay(totalB);
+            availBSpan.innerText = formatNumberForDisplay(availB);
+            freeBSpan.innerText = formatNumberForDisplay(freeB);
+        }
+    }
+
+    function updateHalfValues() {
+        if (isProgramDisabled) return;
+        let flowNum = getNumericValue(flowInput);
+        let halfFlow = Math.round(flowNum / 2);
+        halfFlowField.value = halfFlow === 0 ? '' : formatNumberForDisplay(halfFlow);
+        
+        let recNum = getNumericValue(recInput);
+        let receiveNum = parseSignedNumber(receiveField.value);
+        let halfRec = Math.round((recNum + receiveNum) / 2);
+        halfRecField.value = halfRec === 0 ? '' : formatSignedNumber(halfRec);
+    }
+
+    function updateReceive() {
+        if (isProgramDisabled) return;
+        let flow = getNumericValue(flowInput);
+        let rec = getNumericValue(recInput);
+        let more = getNumericValue(moreInput);
+        let less = getNumericValue(lessInput);
+        let diff = updateDiff();
+        let result = 0;
+        if (more !== 0) result = diff + flow - rec;
+        else if (less !== 0) result = flow - diff - rec;
+        else result = flow - rec;
+        let finalResult = Math.round(result);
+        receiveField.value = finalResult === 0 ? '' : formatSignedNumber(finalResult);
+        updateHalfValues();
+    }
+
+    function resetAll() {
+        if (isProgramDisabled) { showNotification("⚠️ النظام معطل، لا يمكن إعادة التعيين.", 3000); return; }
+        for (let id of tankIds) tanksInputs[id].value = '';
+        flowInput.value = ''; recInput.value = ''; moreInput.value = ''; lessInput.value = '';
+        updateStokAndDerived();
+        updateReceive();
+        showNotification("✅ تم مسح جميع الحقول.", 2000);
+    }
+
+    function showNotification(msg, duration = 3000) {
+        notificationDiv.innerHTML = `🔔 ${msg}`;
+        setTimeout(() => {
+            if (notificationDiv.innerHTML.includes(msg))
+                notificationDiv.innerHTML = `✓ النظام جاهز | برمجة: أسامة عبد العباس`;
+        }, duration);
+    }
+
+    // Date & Time (Arabic)
+    function updateDateTime() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        const weekday = days[now.getDay()];
+        const dateStr = `${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${year}`;
+        const timeStr = now.toLocaleTimeString('ar-EG');
+        document.getElementById('year').innerText = year;
+        document.getElementById('weekday').innerText = weekday;
+        document.getElementById('date').innerText = dateStr;
+        document.getElementById('time').innerText = timeStr;
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    // Capture JPG
+    async function captureAsJPG() {
+        const element = document.getElementById('appContainer');
+        if(!element) return;
+        try {
+            showNotification("📸 جاري إنشاء الصورة...", 1500);
+            const canvas = await html2canvas(element, { scale: 2, backgroundColor: '#fdf5e6', logging: false });
+            const link = document.createElement('a');
+            link.download = 'Al-Tuba_Depot.jpg';
+            link.href = canvas.toDataURL('image/jpeg', 0.9);
+            link.click();
+            showNotification("✅ تم حفظ الصورة", 2000);
+        } catch(e) { showNotification("❌ فشل في حفظ الصورة", 2000); }
+    }
+
+    function closeProgram() {
+        if(confirm("سيتم إغلاق البرنامج.\nبرمجة: أسامة عبد العباس")) {
+            alert("برمجة: أسامة عبد العباس");
+            window.close();
+        }
+    }
+
+    function disableOrRestartWithPassword() {
+        const pwd = prompt("أدخل كلمة المرور:");
+        if(pwd === "2291977") {
+            const choice = confirm("OK = تعطيل النظام\nCancel = إعادة تشغيل النظام (تمكين ومسح)");
+            if(choice === true) {
+                if(!isProgramDisabled) {
+                    isProgramDisabled = true;
+                    for (let id of tankIds) tanksInputs[id].disabled = true;
+                    flowInput.disabled = recInput.disabled = moreInput.disabled = lessInput.disabled = true;
+                    diffInput.disabled = receiveField.disabled = halfFlowField.disabled = halfRecField.disabled = true;
+                    document.getElementById('resetBtn').disabled = true;
+                    showNotification("⚠️ تم تعطيل النظام من قبل المدير.", 4000);
+                    notificationDiv.style.background = "#6b2e1f";
+                } else showNotification("النظام معطل بالفعل! استخدم إعادة التشغيل.", 2500);
+            } else {
+                if(isProgramDisabled) {
+                    isProgramDisabled = false;
+                    for (let id of tankIds) tanksInputs[id].disabled = false;
+                    flowInput.disabled = recInput.disabled = moreInput.disabled = lessInput.disabled = false;
+                    diffInput.disabled = receiveField.disabled = halfFlowField.disabled = halfRecField.disabled = false;
+                    document.getElementById('resetBtn').disabled = false;
+                }
+                for (let id of tankIds) tanksInputs[id].value = '';
+                flowInput.value = recInput.value = moreInput.value = lessInput.value = '';
+                updateStokAndDerived();
+                updateReceive();
+                showNotification("🔄 تم إعادة تشغيل النظام وتمكين جميع الحقول.", 3000);
+                notificationDiv.style.background = "#1a1f12d0";
+            }
+        } else showNotification("❌ كلمة مرور خاطئة!", 2500);
+    }
+
+    // ------------------- Build Arabic queue (dynamic, based on current values) -------------------
+    function buildArabicQueue() {
+        let queue = [];
+        // 1. الخزانات
+        for (let i = 0; i < tankIds.length; i++) {
+            let val = getNumericValue(tanksInputs[tankIds[i]]);
+            let valWord = numberToArabicWords(val);
+            queue.push(`${tankArabicNames[i]} ${valWord}`);
+        }
+        // 2. المتر المكعب
+        let totalM3Val = parseFormattedNumber(totalM3Span.innerText);
+        let availM3Val = parseFormattedNumber(availM3Span.innerText);
+        let freeM3Val = parseFormattedNumber(freeM3Span.innerText);
+        queue.push(`الخزين متر مكعب ${numberToArabicWords(totalM3Val)}`);
+        queue.push(`المتوفر متر مكعب ${numberToArabicWords(availM3Val)}`);
+        queue.push(`الفراغ متر مكعب ${numberToArabicWords(freeM3Val)}`);
+        // 3. البرميل
+        let totalBVal = parseFormattedNumber(totalBSpan.innerText);
+        let availBVal = parseFormattedNumber(availBSpan.innerText);
+        let freeBVal = parseFormattedNumber(freeBSpan.innerText);
+        queue.push(`الخزين بالبرميل ${numberToArabicWords(totalBVal)}`);
+        queue.push(`المتوفر بالبرميل ${numberToArabicWords(availBVal)}`);
+        queue.push(`الفراغ بالبرميل ${numberToArabicWords(freeBVal)}`);
+        // 4. الاستلام الأخير
+        let receiveVal = parseSignedNumber(receiveField.value);
+        queue.push(`الاستلام الأخير ${numberToArabicWords(Math.abs(receiveVal))}${receiveVal < 0 ? ' سالب' : ''}`);
+        // 5. الضخ (FLOW/2)
+        let halfFlowVal = parseFormattedNumber(halfFlowField.value);
+        queue.push(`الضخ ${numberToArabicWords(halfFlowVal)}`);
+        // 6. الاستلام/2 (REC/2)
+        let halfRecVal = parseSignedNumber(halfRecField.value);
+        queue.push(`الاستلام تقسيم اثنان ${numberToArabicWords(Math.abs(halfRecVal))}${halfRecVal < 0 ? ' سالب' : ''}`);
+        return queue;
+    }
+
+    // ------------------- Speak with resume support -------------------
+    function speakNext() {
+        if (!readingActive) return;
+        if (currentIndex >= currentQueue.length) {
+            // انتهت الدورة، نبدأ من جديد مع تحديث القيم
+            if (readingActive) {
+                currentQueue = buildArabicQueue();
+                currentIndex = 0;
+                scheduleNext(0);
+            }
+            return;
+        }
+        let text = currentQueue[currentIndex];
+        let utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ar';
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+        utterance.onend = () => {
+            if (readingActive) {
+                // بعد انتهاء الجملة، ننتظر 5 ثوانٍ ثم ننتقل للتالية
+                scheduleNext(5000);
+            }
+        };
+        utterance.onerror = (err) => {
+            console.warn("خطأ في النطق", err);
+            if (readingActive) scheduleNext(5000);
+        };
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function scheduleNext(delayMs) {
+        if (currentTimeout) clearTimeout(currentTimeout);
+        if (!readingActive) return;
+        currentTimeout = setTimeout(() => {
+            if (readingActive) {
+                currentIndex++;
+                speakNext();
+            }
+        }, delayMs);
+    }
+
+    function startReading() {
+        if (readingActive) {
+            // إيقاف مؤقت
+            stopReading();
+            return;
+        }
+        if (!window.speechSynthesis) {
+            showNotification("المتصفح لا يدعم خاصية النطق.", 3000);
+            return;
+        }
+        // إذا كانت هناك قائمة محفوظة سابقاً (بعد إيقاف مؤقت) نستأنف من نفس الفهرس، وإلا نبني قائمة جديدة
+        if (currentQueue.length === 0 || currentIndex >= currentQueue.length) {
+            currentQueue = buildArabicQueue();
+            currentIndex = 0;
+        } else {
+            // نستمر من حيث توقفنا، ولكن نستخدم القائمة القديمة (قد تكون القيم قد تغيرت ولكن الترتيب صحيح)
+            // يمكن تحديث القائمة مع الحفاظ على نفس الموقع؟ لتبسيط سنبقي القائمة القديمة ولكن قد تختلف الأرقام.
+            // الأفضل: إعادة بناء القائمة ولكن بدءاً من نفس الفهرس إن أمكن (نحافظ على نوع الجملة)
+            // لسهولة التنفيذ: نعيد بناء القائمة ونبدأ من نفس الفهرس إذا كان ضمن الحدود الجديدة.
+            let newQueue = buildArabicQueue();
+            if (currentIndex < newQueue.length) {
+                currentQueue = newQueue;
+            } else {
+                currentQueue = newQueue;
+                currentIndex = 0;
+            }
+        }
+        readingActive = true;
+        audioBtn.innerHTML = "⏹️ إيقاف القراءة";
+        audioBtn.classList.add("playing");
+        showNotification("🔊 بدء القراءة (العربية) ستستأنف من حيث توقفت.", 3000);
+        speakNext();
+    }
+
+    function stopReading() {
+        if (currentTimeout) {
+            clearTimeout(currentTimeout);
+            currentTimeout = null;
+        }
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        readingActive = false;
+        audioBtn.innerHTML = "🔊 ابدأ القراءة";
+        audioBtn.classList.remove("playing");
+        showNotification("🔇 تم إيقاف القراءة مؤقتاً.", 2000);
+        // لا نمسح currentQueue ولا currentIndex، بل نحتفظ بهما للاستئناف لاحقاً
+    }
+
+    audioBtn.addEventListener('click', startReading);
+    window.addEventListener('beforeunload', () => { if (window.speechSynthesis) window.speechSynthesis.cancel(); });
+
+    // ------------------- Binding events -------------------
+    function setupInputFormatting(inputElement) {
+        inputElement.addEventListener('blur', function() {
+            if (isProgramDisabled) return;
+            let raw = inputElement.value;
+            let num = parseFormattedNumber(raw);
+            num = Math.abs(Math.round(num));
+            inputElement.value = num === 0 ? '' : formatNumberForDisplay(num);
+            inputElement.dispatchEvent(new Event('change'));
+        });
+        inputElement.addEventListener('focus', function() {
+            if (isProgramDisabled) return;
+            let val = parseFormattedNumber(inputElement.value);
+            inputElement.value = (val === 0 || isNaN(val)) ? '' : val.toString();
+        });
+    }
+    function bindEvents() {
+        for (let id of tankIds) {
+            const inp = tanksInputs[id];
+            setupInputFormatting(inp);
+            inp.addEventListener('change', () => updateStokAndDerived());
+        }
+        [flowInput, recInput, moreInput, lessInput].forEach(inp => {
+            setupInputFormatting(inp);
+            inp.addEventListener('change', () => { updateReceive(); updateStokAndDerived(); });
+        });
+    }
+    function init() {
+        bindEvents();
+        updateStokAndDerived();
+        updateReceive();
+        document.getElementById('resetBtn').addEventListener('click', resetAll);
+        document.getElementById('imageBtn').addEventListener('click', captureAsJPG);
+        document.getElementById('closeBtn').addEventListener('click', closeProgram);
+        document.getElementById('disableResetBtn').addEventListener('click', disableOrRestartWithPassword);
+    }
+    init();
+</script>
+</body>
+</html>
